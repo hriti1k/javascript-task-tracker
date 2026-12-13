@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Task tracker</title>
+<style>body{font:16px system-ui;max-width:38rem;margin:3rem auto;padding:1rem;background:#101827;color:#e5e7eb}input,button{font:inherit;padding:.5rem;margin:.25rem;border-radius:.4rem}li{margin:.5rem 0}button{cursor:pointer}form{display:flex;flex-wrap:wrap}</style>
+<h1>Task tracker</h1><form id="form"><label for="title">Task</label><input id="title" required><button>Add</button></form><ul id="list"></ul><p id="status" role="status"></p>
+<script type="module">
+import {addTask,toggleTask,removeTask} from './tasks.mjs';
+let tasks=[];try{const saved=JSON.parse(localStorage.getItem('tasks')||'[]');if(Array.isArray(saved)&&saved.every(t=>Number.isSafeInteger(t.id)&&typeof t.title==='string'&&typeof t.done==='boolean'))tasks=saved}catch{}
+const form=document.querySelector('#form'),input=document.querySelector('#title'),list=document.querySelector('#list'),status=document.querySelector('#status');
+function render(){list.replaceChildren();for(const task of tasks){const li=document.createElement('li'), label=document.createElement('label'),check=document.createElement('input'),remove=document.createElement('button');check.type='checkbox';check.checked=task.done;check.onchange=()=>{tasks=toggleTask(tasks,task.id);render()};label.append(check,document.createTextNode(task.title));remove.textContent='Remove';remove.onclick=()=>{tasks=removeTask(tasks,task.id);render()};li.append(label,remove);list.append(li)}status.textContent=tasks.filter(t=>t.done).length+' / '+tasks.length+' completed';try{localStorage.setItem('tasks',JSON.stringify(tasks))}catch{status.textContent+=' (storage unavailable)'}}
+form.onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;tasks=addTask(tasks,input.value);input.value='';render()};render();
+</script></html>
